@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>同事圈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4A90D9;
+      --primary-light: #6BA3E0;
+      --bg-base: #F5F6F8;
+      --bg-card: #FFFFFF;
+      --bg-danmu-realname: #E8F0FE;
+      --bg-danmu-anonymous: #FFF3E0;
+      --text-primary: #1A1A1A;
+      --text-secondary: #666666;
+      --text-muted: #999999;
+      --border-light: #EEEEEE;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.1);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 17px;
+      --radius-full: 999px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px;
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    /* Header */
+    .header {
+      background: var(--bg-card);
+      padding: 16px 20px 12px;
+      position: sticky;
+      top: 44px;
+      z-index: 90;
+    }
+
+    .header-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--text-primary) 0%, #333 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Post Button */
+    .post-entry {
+      margin: 16px 16px;
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .post-entry:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .post-entry-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .post-entry-text {
+      flex: 1;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .post-entry-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(74, 144, 217, 0.3);
+    }
+
+    /* Filter Tabs */
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 0 16px 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filter-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-tab {
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+    }
+
+    .filter-tab.active {
+      background: var(--text-primary);
+      color: white;
+      border-color: var(--text-primary);
+    }
+
+    .filter-tab:hover:not(.active) {
+      border-color: var(--text-muted);
+    }
+
+    /* Danmu Section */
+    .danmu-section {
+      margin: 0 16px 16px;
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .danmu-header {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-light);
+      gap: 8px;
+    }
+
+    .danmu-header-icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .danmu-header-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--primary);
+    }
+
+    .danmu-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .danmu-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .danmu-scroll-container {
+      height: 72px;
+      overflow: hidden;
+      position: relative;
+      padding: 12px 16px;
+    }
+
+    .danmu-track {
+      display: flex;
+      gap: 10px;
+      animation: danmu-scroll 30s linear infinite;
+      width: max-content;
+    }
+
+    .danmu-track:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes danmu-scroll {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    .danmu-bubble {
+      display: flex;
+      align-items: center;
+      padding: 7px 14px;
+      border-radius: var(--radius-lg);
+      font-size: 13px;
+      color: #333;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .danmu-bubble:hover {
+      transform: scale(1.05);
+    }
+
+    .danmu-bubble.realname {
+      background: linear-gradient(135deg, var(--bg-danmu-realname) 0%, var(--bg-danmu-anonymous) 100%);
+    }
+
+    .danmu-bubble.anonymous {
+      background: var(--bg-danmu-anonymous);
+    }
+
+    .danmu-empty {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Post List */
+    .post-list {
+      padding: 0 16px 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Post Card */
+    .post-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .post-card.deleting {
+      animation: card-delete 0.4s ease forwards;
+    }
+
+    .post-card.highlight {
+      animation: card-highlight 1.5s ease;
+    }
+
+    @keyframes card-highlight {
+      0%   { box-shadow: 0 0 0 0 rgba(74, 144, 217, 0.5); }
+      20%  { box-shadow: 0 0 0 6px rgba(74, 144, 217, 0.35); }
+      40%  { box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.2); }
+      100% { box-shadow: var(--shadow-sm); }
+    }
+
+    @keyframes card-delete {
+      0% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.95) translateY(-10px);
+        height: 0;
+        padding: 0;
+        margin: 0;
+      }
+    }
+
+    .post-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .post-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .post-avatar.blue { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+    .post-avatar.green { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+    .post-avatar.purple { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .post-avatar.orange { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); }
+
+    .post-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .post-author {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .post-time {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .post-more-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 50%;
+      transition: background 0.2s;
+      color: #999;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .post-more-btn:hover {
+      background: #f0f0f0;
+    }
+
+    .post-more-btn.hidden {
+      visibility: hidden;
+    }
+
+    /* Dropdown Menu */
+    .dropdown-menu {
+      position: absolute;
+      top: 60px;
+      right: 16px;
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      padding: 8px 0;
+      min-width: 120px;
+      z-index: 50;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: all 0.2s ease;
+    }
+
+    .dropdown-menu.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-item {
+      padding: 12px 16px;
+      font-size: 14px;
+      color: #e74c3c;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .dropdown-item:hover {
+      background: #fef5f5;
+    }
+
+    .dropdown-item svg {
+      width: 16px;
+      height: 16px;
+      fill: #e74c3c;
+    }
+
+    /* Post Content */
+    .post-content {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      max-height: 54px;
+      overflow: hidden;
+      position: relative;
+      transition: max-height 0.3s ease;
+    }
+
+    .post-content.expanded {
+      max-height: 500px;
+    }
+
+    .post-content.collapsed::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 27px;
+      background: linear-gradient(transparent, var(--bg-card));
+      pointer-events: none;
+    }
+
+    .post-expand-btn {
+      font-size: 13px;
+      color: var(--primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      transition: all 0.2s;
+    }
+
+    .post-expand-btn:hover {
+      color: var(--primary-light);
+    }
+
+    .post-expand-btn .arrow {
+      transition: transform 0.3s ease;
+    }
+
+    .post-expand-btn.expanded .arrow {
+      transform: rotate(180deg);
+    }
+
+    /* Post Footer */
+    .post-footer {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .post-action {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .post-action:hover {
+      color: var(--primary);
+    }
+
+    .post-action svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .post-action.liked {
+      color: #e74c3c;
+    }
+
+    .post-action.liked svg {
+      fill: #e74c3c;
+    }
+
+    /* Confirm Dialog */
+    .dialog-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .dialog-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .dialog {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      width: 280px;
+      text-align: center;
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    }
+
+    .dialog-overlay.show .dialog {
+      transform: scale(1);
+    }
+
+    .dialog-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .dialog-message {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .dialog-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .dialog-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .dialog-btn.cancel {
+      background: #f0f0f0;
+      color: var(--text-secondary);
+    }
+
+    .dialog-btn.confirm {
+      background: #e74c3c;
+      color: white;
+    }
+
+    .dialog-btn:hover {
+      opacity: 0.9;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(80px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 12px 24px;
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      z-index: 1001;
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      padding-bottom: calc(8px + var(--safe-bottom));
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 10px;
+      cursor: pointer;
+      transition: color 0.2s;
+      padding: 4px 16px;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    /* Post Modal */
+    .post-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      padding: 20px;
+    }
+
+    .post-modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .post-modal {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      width: 100%;
+      max-width: 400px;
+      overflow: hidden;
+      transform: scale(0.95) translateY(20px);
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-md);
+    }
+
+    .post-modal-overlay.show .post-modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .post-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .post-modal-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .post-modal-close {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 50%;
+      transition: background 0.2s;
+      color: var(--text-muted);
+      font-size: 20px;
+    }
+
+    .post-modal-close:hover {
+      background: #f0f0f0;
+    }
+
+    .post-modal-body {
+      padding: 20px;
+    }
+
+    .post-modal-user {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .post-modal-user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .post-modal-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .post-modal-avatar.anonymous {
+      background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+    }
+
+    .post-modal-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .post-modal-role {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .post-modal-anonymous {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .post-modal-anonymous-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .post-modal-anonymous-label.active {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* Toggle Switch */
+    .toggle-switch {
+      width: 44px;
+      height: 24px;
+      background: #e0e0e0;
+      border-radius: 12px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .toggle-switch.active {
+      background: var(--primary);
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.3s ease;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .toggle-switch.active::after {
+      transform: translateX(20px);
+    }
+
+    .post-modal-textarea {
+      width: 100%;
+      min-height: 120px;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      resize: none;
+      font-family: inherit;
+    }
+
+    .post-modal-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .post-modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .post-modal-count {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .post-modal-count.warning {
+      color: #e74c3c;
+    }
+
+    .post-modal-submit {
+      padding: 10px 24px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-full);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .post-modal-submit:hover:not(:disabled) {
+      background: var(--primary-light);
+    }
+
+    .post-modal-submit:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span id="time"></span>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <h1 class="header-title">同事圈</h1>
+  </div>
+
+  <!-- Post Entry -->
+  <div class="post-entry">
+    <div class="post-entry-avatar">我</div>
+    <span class="post-entry-text">分享想法，和同事们互动吧~</span>
+    <div class="post-entry-icon">+</div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-tabs">
+    <div class="filter-tab active" data-tab="all">全部</div>
+    <div class="filter-tab" data-tab="mine">我发布的</div>
+  </div>
+
+  <!-- Danmu Section -->
+  <div class="danmu-section">
+    <div class="danmu-header">
+      <div class="danmu-header-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+      </div>
+      <span class="danmu-title">实时弹幕</span>
+      <span class="danmu-count">共 <span id="danmu-count">0</span> 条 ›</span>
+    </div>
+    <div class="danmu-scroll-container" id="danmu-container">
+      <div class="danmu-track" id="danmu-track"></div>
+    </div>
+  </div>
+
+  <!-- Post List -->
+  <div class="post-list" id="post-list"></div>
+
+  <!-- Confirm Dialog -->
+  <div class="dialog-overlay" id="delete-dialog">
+    <div class="dialog">
+      <div class="dialog-title">确认删除</div>
+      <div class="dialog-message">确定要删除这条内容吗？删除后不可恢复。</div>
+      <div class="dialog-actions">
+        <button class="dialog-btn cancel" id="dialog-cancel">取消</button>
+        <button class="dialog-btn confirm" id="dialog-confirm">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Post Modal -->
+  <div class="post-modal-overlay" id="post-modal">
+    <div class="post-modal">
+      <div class="post-modal-header">
+        <span class="post-modal-title">发布文案</span>
+        <div class="post-modal-close" id="post-modal-close">×</div>
+      </div>
+      <div class="post-modal-body">
+        <div class="post-modal-user">
+          <div class="post-modal-user-info">
+            <div class="post-modal-avatar" id="post-modal-avatar">张</div>
+            <div>
+              <div class="post-modal-name" id="post-modal-name">张三</div>
+              <div class="post-modal-role" id="post-modal-role">商务经理</div>
+            </div>
+          </div>
+          <div class="post-modal-anonymous">
+            <span class="post-modal-anonymous-label" id="anonymous-label">匿名发布</span>
+            <div class="toggle-switch" id="anonymous-toggle"></div>
+          </div>
+        </div>
+        <textarea 
+          class="post-modal-textarea" 
+          id="post-textarea" 
+          placeholder="分享你的想法、见闻或感受..."
+          maxlength="100"
+        ></textarea>
+        <div class="post-modal-footer">
+          <span class="post-modal-count" id="char-count">0/100</span>
+          <button class="post-modal-submit" id="post-submit" disabled>发布</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <script>
+    // Current user ID (simulated)
+    const currentUserId = 'user1';
+
+    // Sample data
+    const posts = [
+      {
+        id: 'p1',
+        author: '张伟',
+        avatar: 'blue',
+        time: '2小时前',
+        content: '公司新推出的弹性工作制真的太棒了！再也不用担心早晚高峰的通勤压力了。希望这项政策能够得到全面落实，让更多同事受益。期待HR部门的后续通知！',
+        likes: 128,
+        comments: 32,
+        userId: 'user1'
+      },
+      {
+        id: 'p2',
+        author: '李思涵',
+        avatar: 'purple',
+        time: '3小时前',
+        content: '恭喜项目组获得季度最佳团队！这个奖项实至名归，感谢每一位成员的辛勤付出。',
+        likes: 256,
+        comments: 45,
+        userId: 'user2'
+      },
+      {
+        id: 'p3',
+        author: '匿名用户',
+        avatar: 'orange',
+        time: '4小时前',
+        content: '食堂的麻辣烫真的绝了！强烈推荐大家去尝尝新出的番茄锅底，酸酸甜甜的超好吃~',
+        likes: 89,
+        comments: 28,
+        userId: 'anonymous'
+      },
+      {
+        id: 'p4',
+        author: '王浩然',
+        avatar: 'green',
+        time: '5小时前',
+        content: '今天下午的技术分享会收获很多！关于微服务架构的最佳实践讲得很实用。',
+        likes: 67,
+        comments: 15,
+        userId: 'user3'
+      },
+      {
+        id: 'p5',
+        author: '匿名用户',
+        avatar: 'orange',
+        time: '6小时前',
+        content: '最近加班确实有点多...希望项目结束后能好好休息一下。',
+        likes: 156,
+        comments: 38,
+        userId: 'anonymous'
+      },
+      {
+        id: 'p6',
+        author: '赵晓敏',
+        avatar: 'blue',
+        time: '7小时前',
+        content: '秋季团建活动圆满结束！感谢组织方的精心安排，这次旅行拍了很多好看的照片，大家玩得很开心。',
+        likes: 203,
+        comments: 56,
+        userId: 'user4'
+      }
+    ];
+
+    // Danmu data - linked to posts
+    let danmuData = [
+      { id: 'd1', postId: 'p1', type: 'realname', author: '张伟', content: '这个规划方向很清晰！' },
+      { id: 'd2', postId: 'p1', type: 'anonymous', content: '希望弹性工作制能落实' },
+      { id: 'd3', postId: 'p2', type: 'realname', author: '李思涵', content: '恭喜获奖，实至名归！' },
+      { id: 'd4', postId: 'p3', type: 'anonymous', content: '食堂麻辣烫真的绝了' },
+      { id: 'd5', postId: 'p4', type: 'realname', author: '王浩然', content: '技术分享会收获很多' },
+      { id: 'd6', postId: 'p5', type: 'anonymous', content: '最近加班确实有点多…' },
+      { id: 'd7', postId: 'p1', type: 'realname', author: '陈思远', content: '支持！期待落地' },
+      { id: 'd8', postId: 'p6', type: 'anonymous', content: '团团建照片好棒' },
+      { id: 'd9', postId: 'p2', type: 'realname', author: '刘芳芳', content: '这就是团队的力量！' },
+      { id: 'd10', postId: 'p5', type: 'anonymous', content: '加班费到位了吗' },
+    ];
+
+    let pendingDeleteId = null;
+
+    // Initialize
+    function init() {
+      updateTime();
+      renderDanmu();
+      renderPosts();
+      setupEventListeners();
+      setInterval(updateTime, 60000);
+    }
+
+    // Update time display
+    function updateTime() {
+      const now = new Date();
+      const hours = now.getHours().toString().padStart(2, '0');
+      const minutes = now.getMinutes().toString().padStart(2, '0');
+      document.getElementById('time').textContent = `${hours}:${minutes}`;
+    }
+
+    // Get active danmu (only for existing posts)
+    function getActiveDanmu() {
+      const existingPostIds = new Set(posts.map(p => p.id));
+      return danmuData.filter(d => existingPostIds.has(d.postId));
+    }
+
+    // Render danmu
+    function renderDanmu() {
+      const track = document.getElementById('danmu-track');
+      const countEl = document.getElementById('danmu-count');
+      const activeDanmu = getActiveDanmu();
+      
+      countEl.textContent = activeDanmu.length;
+
+      if (activeDanmu.length === 0) {
+        track.innerHTML = '';
+        document.getElementById('danmu-container').innerHTML = 
+          '<div class="danmu-empty">暂无弹幕，快来参与讨论吧～</div>';
+        return;
+      }
+
+      // Duplicate for seamless loop
+      const allDanmu = [...activeDanmu, ...activeDanmu];
+      
+      track.innerHTML = allDanmu.map(d => {
+        const text = d.type === 'realname' 
+          ? `${d.author}：${d.content}`
+          : `匿名用户：${d.content}`;
+        return `<div class="danmu-bubble ${d.type}" data-danmu-id="${d.id}" data-post-id="${d.postId}">${text}</div>`;
+      }).join('');
+    }
+
+    // Add new danmu
+    function addDanmu(postId, content, isAnonymousPost = false) {
+      const newDanmu = {
+        id: 'd' + Date.now(),
+        postId: postId,
+        type: isAnonymousPost ? 'anonymous' : 'realname',
+        author: isAnonymousPost ? '' : '张三',
+        content: content
+      };
+      danmuData.push(newDanmu);
+      renderDanmu();
+    }
+
+    // Delete danmu by post ID (when post is deleted)
+    function deleteDanmuByPostId(postId) {
+      danmuData = danmuData.filter(d => d.postId !== postId);
+      renderDanmu();
+    }
+
+    // Check if content needs expand
+    function needsExpand(content) {
+      const lineHeight = 15 * 1.6;
+      const lines = Math.floor(54 / lineHeight);
+      const charPerLine = Math.floor((window.innerWidth - 80) / (15 * 0.6));
+      return content.length > lines * charPerLine;
+    }
+
+    let currentFilter = 'all';
+
+    // Render posts
+    function renderPosts() {
+      const list = document.getElementById('post-list');
+      
+      // Filter posts based on current filter
+      const filteredPosts = currentFilter === 'mine' 
+        ? posts.filter(post => post.userId === currentUserId)
+        : posts;
+      
+      if (filteredPosts.length === 0) {
+        list.innerHTML = '<div style="text-align:center;padding:40px;color:#999;">暂无内容</div>';
+        return;
+      }
+      
+      list.innerHTML = filteredPosts.map(post => {
+        const isOwner = post.userId === currentUserId;
+        
+        return `
+          <div class="post-card" data-id="${post.id}">
+            <div class="post-header">
+              <div class="post-avatar ${post.avatar}">${post.author[0]}</div>
+              <div class="post-meta">
+                <div class="post-author">${post.author}</div>
+                <div class="post-time">${post.time}</div>
+              </div>
+              <div class="post-more-btn ${isOwner ? '' : 'hidden'}" data-action="more">
+                ⋯
+              </div>
+            </div>
+            
+            <div class="dropdown-menu" data-dropdown="${post.id}">
+              <div class="dropdown-item" data-action="delete">
+                <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                删除
+              </div>
+            </div>
+            
+            <div class="post-content expanded" data-content="${post.id}">
+              ${post.content}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Setup event listeners
+    function setupEventListeners() {
+      // Filter tabs
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          currentFilter = tab.dataset.tab;
+          renderPosts();
+        });
+      });
+
+      // Post card actions (event delegation)
+      document.getElementById('post-list').addEventListener('click', (e) => {
+        const card = e.target.closest('.post-card');
+        if (!card) return;
+        
+        const postId = card.dataset.id;
+        const action = e.target.closest('[data-action]')?.dataset.action;
+        
+        if (action === 'more') {
+          toggleDropdown(postId);
+        } else if (action === 'delete') {
+          pendingDeleteId = postId;
+          showDeleteDialog();
+          closeAllDropdowns();
+        }
+      });
+
+      // Close dropdowns when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.post-card')) {
+          closeAllDropdowns();
+        }
+      });
+
+      // Dialog
+      document.getElementById('dialog-cancel').addEventListener('click', hideDeleteDialog);
+      document.getElementById('dialog-confirm').addEventListener('click', confirmDelete);
+      document.getElementById('delete-dialog').addEventListener('click', (e) => {
+        if (e.target.id === 'delete-dialog') hideDeleteDialog();
+      });
+
+      // Danmu click - scroll to corresponding post
+      document.getElementById('danmu-track')?.addEventListener('click', (e) => {
+        const bubble = e.target.closest('.danmu-bubble');
+        if (bubble) {
+          const postId = bubble.dataset.postId;
+          if (postId) {
+            const card = document.querySelector(`.post-card[data-id="${postId}"]`);
+            if (card) {
+              // Scroll to card
+              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              // Highlight card
+              card.classList.remove('highlight');
+              void card.offsetWidth; // force reflow
+              card.classList.add('highlight');
+              card.addEventListener('animationend', () => card.classList.remove('highlight'), { once: true });
+            }
+          }
+        }
+      });
+    }
+
+    function toggleDropdown(postId) {
+      closeAllDropdowns();
+      const menu = document.querySelector(`[data-dropdown="${postId}"]`);
+      if (menu) {
+        menu.classList.toggle('show');
+      }
+    }
+
+    function closeAllDropdowns() {
+      document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('show'));
+    }
+
+    function toggleExpand(postId, btn) {
+      const content = document.querySelector(`[data-content="${postId}"]`);
+      const isExpanded = content.classList.contains('expanded');
+      
+      if (isExpanded) {
+        content.classList.remove('expanded');
+        content.classList.add('collapsed');
+        btn.classList.remove('expanded');
+        btn.innerHTML = '展开全文 <span class="arrow">⌄</span>';
+      } else {
+        content.classList.remove('collapsed');
+        content.classList.add('expanded');
+        btn.classList.add('expanded');
+        btn.innerHTML = '收起 <span class="arrow">⌄</span>';
+      }
+    }
+
+    function showDeleteDialog() {
+      document.getElementById('delete-dialog').classList.add('show');
+    }
+
+    function hideDeleteDialog() {
+      document.getElementById('delete-dialog').classList.remove('show');
+      pendingDeleteId = null;
+    }
+
+    function confirmDelete() {
+      if (!pendingDeleteId) return;
+      
+      const card = document.querySelector(`.post-card[data-id="${pendingDeleteId}"]`);
+      if (card) {
+        card.classList.add('deleting');
+        setTimeout(() => {
+          // Remove from data
+          const index = posts.findIndex(p => p.id === pendingDeleteId);
+          if (index > -1) posts.splice(index, 1);
+          
+          // Remove related danmu
+          deleteDanmuByPostId(pendingDeleteId);
+          
+          // Remove from DOM
+          card.remove();
+          showToast('删除成功');
+        }, 400);
+      }
+      
+      hideDeleteDialog();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // Post Modal Functions
+    function openPostModal() {
+      document.getElementById('post-modal').classList.add('show');
+      document.getElementById('post-textarea').focus();
+    }
+
+    function closePostModal() {
+      document.getElementById('post-modal').classList.remove('show');
+      // Reset form
+      document.getElementById('post-textarea').value = '';
+      document.getElementById('char-count').textContent = '0/100';
+      document.getElementById('char-count').classList.remove('warning');
+      document.getElementById('post-submit').disabled = true;
+      // Reset anonymous toggle
+      isAnonymous = false;
+      document.getElementById('anonymous-toggle').classList.remove('active');
+      document.getElementById('anonymous-label').classList.remove('active');
+      updateUserInfo();
+    }
+
+    function updateUserInfo() {
+      const avatar = document.getElementById('post-modal-avatar');
+      const name = document.getElementById('post-modal-name');
+      const role = document.getElementById('post-modal-role');
+      
+      if (isAnonymous) {
+        avatar.textContent = '匿';
+        avatar.classList.add('anonymous');
+        name.textContent = '匿名用户';
+        role.textContent = '匿名发布中';
+        role.style.color = '#4A90D9';
+      } else {
+        avatar.textContent = '张';
+        avatar.classList.remove('anonymous');
+        name.textContent = '张三';
+        role.textContent = '商务经理';
+        role.style.color = '';
+      }
+    }
+
+    function toggleAnonymous() {
+      isAnonymous = !isAnonymous;
+      document.getElementById('anonymous-toggle').classList.toggle('active');
+      document.getElementById('anonymous-label').classList.toggle('active');
+      updateUserInfo();
+    }
+
+    function updateCharCount() {
+      const textarea = document.getElementById('post-textarea');
+      const count = textarea.value.length;
+      const countEl = document.getElementById('char-count');
+      const submitBtn = document.getElementById('post-submit');
+      
+      countEl.textContent = `${count}/100`;
+      
+      if (count >= 90) {
+        countEl.classList.add('warning');
+      } else {
+        countEl.classList.remove('warning');
+      }
+      
+      submitBtn.disabled = count === 0;
+    }
+
+    function submitPost() {
+      const content = document.getElementById('post-textarea').value.trim();
+      if (!content) return;
+      
+      const postId = 'p' + Date.now();
+      const newPost = {
+        id: postId,
+        author: isAnonymous ? '匿名用户' : '张三',
+        avatar: isAnonymous ? 'orange' : 'blue',
+        time: '刚刚',
+        content: content,
+        likes: 0,
+        comments: 0,
+        userId: isAnonymous ? 'anonymous' : currentUserId
+      };
+      
+      posts.unshift(newPost);
+      
+      // Add a danmu for the new post
+      addDanmu(postId, content.substring(0, 20) + (content.length > 20 ? '...' : ''), isAnonymous);
+      
+      renderPosts();
+      closePostModal();
+      showToast('发布成功');
+      
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let isAnonymous = false;
+
+    // Setup Post Modal Event Listeners
+    function setupPostModalListeners() {
+      // Open modal
+      document.querySelector('.post-entry').addEventListener('click', openPostModal);
+      document.querySelector('.post-entry-icon').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openPostModal();
+      });
+      
+      // Close modal
+      document.getElementById('post-modal-close').addEventListener('click', closePostModal);
+      document.getElementById('post-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'post-modal') closePostModal();
+      });
+      
+      // Anonymous toggle
+      document.getElementById('anonymous-toggle').addEventListener('click', toggleAnonymous);
+      
+      // Textarea input
+      document.getElementById('post-textarea').addEventListener('input', updateCharCount);
+      
+      // Submit
+      document.getElementById('post-submit').addEventListener('click', submitPost);
+    }
+
+    // Initialize on DOM ready
+    document.addEventListener('DOMContentLoaded', () => {
+      init();
+      setupPostModalListeners();
+    });
+  </script>
+</body>
+</html>
